@@ -2,6 +2,7 @@ const welcome = document.getElementById('welcome');
 const message = document.getElementById('message');
 const logoutButton = document.getElementById('logoutButton');
 const adminContent = document.getElementById('adminContent');
+
 const specialtyForm = document.getElementById('specialtyForm');
 const specialtyId = document.getElementById('specialtyId');
 const specialtyName = document.getElementById('specialtyName');
@@ -9,6 +10,7 @@ const specialtyDescription = document.getElementById('specialtyDescription');
 const specialtyButton = document.getElementById('specialtyButton');
 const resetSpecialtyButton = document.getElementById('resetSpecialtyButton');
 const specialtiesList = document.getElementById('specialtiesList');
+
 const clinicForm = document.getElementById('clinicForm');
 const clinicId = document.getElementById('clinicId');
 const clinicName = document.getElementById('clinicName');
@@ -18,6 +20,14 @@ const clinicButton = document.getElementById('clinicButton');
 const resetClinicButton = document.getElementById('resetClinicButton');
 const clinicsList = document.getElementById('clinicsList');
 
+const doctorForm = document.getElementById('doctorForm');
+const doctorId = document.getElementById('doctorId');
+const doctorName = document.getElementById('doctorName');
+const doctorSpecialty = document.getElementById('doctorSpecialty');
+const doctorBio = document.getElementById('doctorBio');
+const doctorButton = document.getElementById('doctorButton');
+const resetDoctorButton = document.getElementById('resetDoctorButton');
+const adminDoctorsList = document.getElementById('adminDoctorsList');
 
 const loadAdmin = async () => {
     try {
@@ -50,6 +60,8 @@ const loadAdmin = async () => {
         logoutButton.disabled = false;
         loadSpecialties();
         loadClinics(); 
+        loadDoctorSpecialties();
+        loadDoctors();
 
     } catch (error) {
         message.textContent = 'Unable to connect to the server';
@@ -205,6 +217,8 @@ specialtyForm.addEventListener('submit', async (event) => {
         resetSpecialtyForm();
 
         loadSpecialties();
+        loadDoctorSpecialties();
+        loadDoctors();
 
     } catch (error) {
         message.textContent = 'Unable to connect to the server';
@@ -407,6 +421,257 @@ const deactivateClinic = async (id) => {
         resetClinicForm();
 
         loadClinics();
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+};
+
+const loadDoctorSpecialties = async () => {
+
+    doctorSpecialty.textContent = '';
+
+    const defaultOption = document.createElement('option');
+
+    defaultOption.value = '';
+    defaultOption.textContent = 'Select Specialty';
+
+    doctorSpecialty.appendChild(defaultOption);
+
+    try {
+        const response = await fetch(
+            `${API}/api/specialties`,
+            {
+                credentials: 'include'
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        data.data.forEach(specialty => {
+
+            const option = document.createElement('option');
+
+            option.value = specialty.id;
+            option.textContent = specialty.name;
+
+            doctorSpecialty.appendChild(option);
+        });
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+};
+
+const loadDoctors = async () => {
+
+    adminDoctorsList.textContent = '';
+
+    try {
+        const response = await fetch(
+            `${API}/api/doctors`,
+            {
+                credentials: 'include'
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        data.data.forEach(doctor => {
+
+            const row = document.createElement('tr');
+
+            const values = [
+                doctor.id,
+                doctor.name,
+                doctor.specialty_name,
+                doctor.bio || '-'
+            ];
+
+            values.forEach(value => {
+
+                const cell = document.createElement('td');
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+            });
+
+            const actions = document.createElement('td');
+
+            const editButton = document.createElement('button');
+
+            editButton.textContent = 'Edit';
+
+            editButton.className =
+                'btn btn-warning btn-sm me-2';
+
+            editButton.addEventListener('click', () => {
+                editDoctor(doctor);
+            });
+
+            const deactivateButton =
+                document.createElement('button');
+
+            deactivateButton.textContent = 'Deactivate';
+
+            deactivateButton.className =
+                'btn btn-danger btn-sm';
+
+            deactivateButton.addEventListener('click', () => {
+                deactivateDoctor(doctor.id);
+            });
+
+            actions.appendChild(editButton);
+            actions.appendChild(deactivateButton);
+
+            row.appendChild(actions);
+
+            adminDoctorsList.appendChild(row);
+        });
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+};
+
+const editDoctor = (doctor) => {
+
+    doctorId.value = doctor.id;
+
+    doctorName.value = doctor.name;
+
+    doctorSpecialty.value = doctor.specialty_id;
+
+    doctorBio.value = doctor.bio || '';
+
+    doctorButton.textContent = 'Update Doctor';
+};
+
+const resetDoctorForm = () => {
+
+    doctorForm.reset();
+
+    doctorId.value = '';
+
+    doctorButton.textContent = 'Add Doctor';
+};
+
+resetDoctorButton.addEventListener(
+    'click',
+    resetDoctorForm
+);
+
+doctorForm.addEventListener('submit', async (event) => {
+
+    event.preventDefault();
+
+    message.textContent = '';
+
+    const id = doctorId.value;
+
+    let url = `${API}/api/doctors`;
+
+    let method = 'POST';
+
+    if (id) {
+        url = `${API}/api/doctors/${id}`;
+        method = 'PUT';
+    }
+
+    try {
+        const response = await fetch(url, {
+
+            method: method,
+
+            headers: {
+                'Content-Type': 'application/json'
+            },
+
+            credentials: 'include',
+
+            body: JSON.stringify({
+                name: doctorName.value.trim(),
+                specialty_id: Number(doctorSpecialty.value),
+                bio: doctorBio.value.trim()
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        alert(data.message);
+
+        resetDoctorForm();
+
+        loadDoctors();
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+});
+
+const deactivateDoctor = async (id) => {
+
+    message.textContent = '';
+
+    const confirmed = confirm(
+        'Are you sure you want to deactivate this doctor?'
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API}/api/doctors/${id}`,
+            {
+                method: 'DELETE',
+                credentials: 'include'
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        alert(data.message);
+
+        resetDoctorForm();
+
+        loadDoctors();
 
     } catch (error) {
         message.textContent =

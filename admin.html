@@ -170,6 +170,78 @@
 
 <hr>
 
+<h3>Doctors</h3>
+
+<form id="doctorForm">
+
+    <input type="hidden" id="doctorId">
+
+    <div class="mb-3">
+        <label class="form-label">Doctor Name</label>
+
+        <input type="text"
+               id="doctorName"
+               class="form-control"
+               maxlength="120"
+               required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Specialty</label>
+
+        <select id="doctorSpecialty"
+                class="form-select"
+                required>
+
+            <option value="">Select Specialty</option>
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Bio</label>
+
+        <textarea id="doctorBio"
+                  class="form-control"
+                  rows="3"></textarea>
+    </div>
+
+    <button type="submit"
+            id="doctorButton"
+            class="btn btn-primary">
+        Add Doctor
+    </button>
+
+    <button type="button"
+            id="resetDoctorButton"
+            class="btn btn-secondary">
+        Clear
+    </button>
+
+</form>
+
+<div class="table-responsive mt-4">
+
+    <table class="table table-bordered bg-white">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Specialty</th>
+                <th>Bio</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="adminDoctorsList"></tbody>
+
+    </table>
+
+</div>
+
+<hr>
+
         </div>
 
     </div>
