@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Profile</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <span class="navbar-brand">Healthcare</span>
+
+            <a href="doctors.html" class="btn btn-outline-light">
+                Back to Doctors
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+
+        <div id="doctorContent" hidden>
+
+            <h2 id="doctorName"></h2>
+            <p id="specialty"></p>
+            <p id="bio"></p>
+            <p id="rating"></p>
+
+            <hr>
+
+            <h4>Clinic Information</h4>
+
+            <p id="clinicName"></p>
+            <p id="clinicAddress"></p>
+            <p id="clinicPhone"></p>
+
+            <hr>
+
+            <h4>Working Schedule</h4>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Slot Duration</th>
+                    </tr>
+                </thead>
+
+                <tbody id="scheduleList"></tbody>
+            </table>
+
+            <hr>
+
+            <h4>Book Appointment</h4>
+
+            <form id="bookingForm">
+
+                <div class="mb-3">
+                    <label for="date" class="form-label">
+                        Appointment Date
+                    </label>
+
+                    <input type="date" id="date"
+                           class="form-control" required>
+                </div>
+
+                <button type="button" id="checkSlots"
+                        class="btn btn-primary mb-3">
+                    Check Available Slots
+                </button>
+
+                <div class="mb-3">
+                    <label for="slot" class="form-label">
+                        Available Time
+                    </label>
+
+                    <select id="slot" class="form-select" required>
+                        <option value="">Select a time</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="bookButton"
+                        class="btn btn-success" disabled>
+                    Book Appointment
+                </button>
+
+            </form>
+
+        </div>
+
+        <p id="message" class="text-danger mt-3"></p>
+
+    </div>
+
+    <script src="config.js"></script>
+    <script src="doctor.js"></script>
+
+</body>
+</html>
