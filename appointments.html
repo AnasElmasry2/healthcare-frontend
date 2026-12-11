@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Appointments</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <span class="navbar-brand">Healthcare</span>
+
+            <a href="home.html"
+               class="btn btn-outline-light">
+                Home
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+
+        <h2>My Appointments</h2>
+
+        <p>View and cancel and rate your appointments.</p>
+
+        <p id="message" class="text-danger"></p>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered bg-white">
+
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Clinic</th>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="appointmentsList">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <script src="config.js"></script>
+    <script src="appointments.js"></script>
+
+</body>
+</html>
