@@ -99,6 +99,77 @@
 
 <hr>
 
+<h3>Clinics</h3>
+
+<form id="clinicForm">
+
+    <input type="hidden" id="clinicId">
+
+    <div class="mb-3">
+        <label class="form-label">Clinic Name</label>
+
+        <input type="text"
+               id="clinicName"
+               class="form-control"
+               maxlength="150"
+               required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Address</label>
+
+        <input type="text"
+               id="clinicAddress"
+               class="form-control"
+               maxlength="255"
+               required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Phone</label>
+
+        <input type="tel"
+               id="clinicPhone"
+               class="form-control"
+               maxlength="30">
+    </div>
+
+    <button type="submit"
+            id="clinicButton"
+            class="btn btn-primary">
+        Add Clinic
+    </button>
+
+    <button type="button"
+            id="resetClinicButton"
+            class="btn btn-secondary">
+        Clear
+    </button>
+
+</form>
+
+<div class="table-responsive mt-4">
+
+    <table class="table table-bordered bg-white">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Phone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="clinicsList"></tbody>
+
+    </table>
+
+</div>
+
+<hr>
+
         </div>
 
     </div>
