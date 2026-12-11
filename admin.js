@@ -29,6 +29,11 @@ const doctorButton = document.getElementById('doctorButton');
 const resetDoctorButton = document.getElementById('resetDoctorButton');
 const adminDoctorsList = document.getElementById('adminDoctorsList');
 
+const assignmentForm = document.getElementById('assignmentForm');
+const assignmentDoctor = document.getElementById('assignmentDoctor');
+const assignmentClinic = document.getElementById('assignmentClinic');
+const assignmentsList = document.getElementById('assignmentsList');
+
 const loadAdmin = async () => {
     try {
         const response = await fetch(`${API}/api/users/me`, {
@@ -62,6 +67,7 @@ const loadAdmin = async () => {
         loadClinics(); 
         loadDoctorSpecialties();
         loadDoctors();
+        loadAssignments();
 
     } catch (error) {
         message.textContent = 'Unable to connect to the server';
@@ -376,6 +382,7 @@ clinicForm.addEventListener('submit', async (event) => {
         resetClinicForm();
 
         loadClinics();
+        loadAssignments();
 
     } catch (error) {
         message.textContent =
@@ -421,6 +428,7 @@ const deactivateClinic = async (id) => {
         resetClinicForm();
 
         loadClinics();
+        loadAssignments();
 
     } catch (error) {
         message.textContent =
@@ -627,6 +635,7 @@ doctorForm.addEventListener('submit', async (event) => {
         resetDoctorForm();
 
         loadDoctors();
+        loadAssignments();
 
     } catch (error) {
         message.textContent =
@@ -672,6 +681,217 @@ const deactivateDoctor = async (id) => {
         resetDoctorForm();
 
         loadDoctors();
+        loadAssignments();
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+};
+
+const loadAssignments = async () => {
+
+    assignmentDoctor.textContent = '';
+    assignmentClinic.textContent = '';
+    assignmentsList.textContent = '';
+
+    const doctorOption = document.createElement('option');
+    doctorOption.value = '';
+    doctorOption.textContent = 'Select Doctor';
+    assignmentDoctor.appendChild(doctorOption);
+
+    const clinicOption = document.createElement('option');
+    clinicOption.value = '';
+    clinicOption.textContent = 'Select Clinic';
+    assignmentClinic.appendChild(clinicOption);
+
+    try {
+        const doctorsResponse = await fetch(
+            `${API}/api/doctors`,
+            { credentials: 'include' }
+        );
+
+        const clinicsResponse = await fetch(
+            `${API}/api/clinics`,
+            { credentials: 'include' }
+        );
+
+        const doctorsData = await doctorsResponse.json();
+        const clinicsData = await clinicsResponse.json();
+
+        if (!doctorsResponse.ok) {
+            message.textContent = doctorsData.message;
+            return;
+        }
+
+        if (!clinicsResponse.ok) {
+            message.textContent = clinicsData.message;
+            return;
+        }
+
+        clinicsData.data.forEach(clinic => {
+
+            const option = document.createElement('option');
+
+            option.value = clinic.id;
+            option.textContent = clinic.name;
+
+            assignmentClinic.appendChild(option);
+        });
+
+        for (const doctor of doctorsData.data) {
+
+            const option = document.createElement('option');
+
+            option.value = doctor.id;
+            option.textContent = doctor.name;
+
+            assignmentDoctor.appendChild(option);
+
+            const response = await fetch(
+                `${API}/api/doctors/${doctor.id}`,
+                { credentials: 'include' }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                message.textContent = data.message;
+                continue;
+            }
+
+            data.data.clinics.forEach(clinic => {
+
+                const row = document.createElement('tr');
+
+                const values = [
+                    doctor.id,
+                    doctor.name,
+                    clinic.name
+                ];
+
+                values.forEach(value => {
+
+                    const cell = document.createElement('td');
+
+                    cell.textContent = value;
+
+                    row.appendChild(cell);
+                });
+
+                const actions = document.createElement('td');
+
+                const removeButton = document.createElement('button');
+
+                removeButton.textContent = 'Remove';
+
+                removeButton.className = 'btn btn-danger btn-sm';
+
+                removeButton.addEventListener('click', () => {
+                    removeAssignment(doctor.id, clinic.id);
+                });
+
+                actions.appendChild(removeButton);
+
+                row.appendChild(actions);
+
+                assignmentsList.appendChild(row);
+            });
+        }
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+};
+
+assignmentForm.addEventListener('submit', async (event) => {
+
+    event.preventDefault();
+
+    message.textContent = '';
+
+    const doctorId = assignmentDoctor.value;
+    const clinicId = assignmentClinic.value;
+
+    try {
+        const response = await fetch(
+            `${API}/api/doctors/${doctorId}/clinics`,
+            {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                credentials: 'include',
+
+                body: JSON.stringify({
+                    clinic_id: Number(clinicId)
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        alert(data.message);
+
+        assignmentForm.reset();
+
+        loadAssignments();
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+});
+
+const removeAssignment = async (doctorId, clinicId) => {
+
+    message.textContent = '';
+
+    const confirmed = confirm(
+        'Are you sure you want to remove this assignment?'
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API}/api/doctors/${doctorId}/clinics/${clinicId}`,
+            {
+                method: 'DELETE',
+                credentials: 'include'
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        alert(data.message);
+
+        loadAssignments();
 
     } catch (error) {
         message.textContent =

@@ -241,7 +241,61 @@
 </div>
 
 <hr>
+<h3>Doctor-Clinic Assignments</h3>
 
+<form id="assignmentForm">
+
+    <div class="mb-3">
+        <label class="form-label">Doctor</label>
+
+        <select id="assignmentDoctor"
+                class="form-select"
+                required>
+
+            <option value="">Select Doctor</option>
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Clinic</label>
+
+        <select id="assignmentClinic"
+                class="form-select"
+                required>
+
+            <option value="">Select Clinic</option>
+
+        </select>
+    </div>
+
+    <button type="submit"
+            class="btn btn-primary">
+        Assign Doctor
+    </button>
+
+</form>
+
+<div class="table-responsive mt-4">
+
+    <table class="table table-bordered bg-white">
+
+        <thead>
+            <tr>
+                <th>Doctor ID</th>
+                <th>Doctor Name</th>
+                <th>Clinic Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="assignmentsList"></tbody>
+
+    </table>
+
+</div>
+
+<hr>
         </div>
 
     </div>
