@@ -44,6 +44,8 @@ const scheduleSlot = document.getElementById('scheduleSlot');
 const scheduleButton = document.getElementById('scheduleButton');
 const resetScheduleButton = document.getElementById('resetScheduleButton');
 const schedulesList = document.getElementById('schedulesList');
+const adminAppointmentsList = document.getElementById('adminAppointmentsList');
+
 
 const days = [
     'Sunday',
@@ -93,6 +95,8 @@ const loadAdmin = async () => {
         loadAssignments();
         loadScheduleAssignments();
         loadSchedules();
+        loadAdminAppointments();
+
 
     } catch (error) {
         message.textContent = 'Unable to connect to the server';
@@ -1177,6 +1181,172 @@ const deleteSchedule = async (id) => {
     }
 };
 
+const loadAdminAppointments = async () => {
 
+    try {
+
+        const response = await fetch(
+            `${API}/api/appointments`,
+            {
+                credentials: 'include'
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        adminAppointmentsList.innerHTML = '';
+
+        for (const appointment of data.data) {
+
+            const row = document.createElement('tr');
+
+            const values = [
+                appointment.id,
+                appointment.patient_name,
+                appointment.doctor_name,
+                appointment.clinic_name,
+                new Date(appointment.appointment_date)
+                .toLocaleDateString('en-GB', {
+                timeZone: 'Africa/Cairo'
+          }),
+                appointment.start_time.slice(0, 5),
+                appointment.end_time.slice(0, 5),
+                appointment.status
+            ];
+
+            for (const value of values) {
+
+                const cell = document.createElement('td');
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            }
+
+            const actions = document.createElement('td');
+
+            if (appointment.status === 'booked') {
+
+                const completeButton = document.createElement('button');
+
+                completeButton.className = 'btn btn-success btn-sm me-2';
+
+                completeButton.textContent = 'Complete';
+
+                completeButton.addEventListener('click', () => {
+
+                    updateAdminAppointmentStatus(
+                        appointment.id,
+                        'completed'
+                    );
+
+                });
+
+                const cancelButton = document.createElement('button');
+
+                cancelButton.className = 'btn btn-danger btn-sm';
+
+                cancelButton.textContent = 'Cancel';
+
+                cancelButton.addEventListener('click', () => {
+
+                    updateAdminAppointmentStatus(
+                        appointment.id,
+                        'cancelled'
+                    );
+
+                });
+
+                actions.appendChild(completeButton);
+
+                actions.appendChild(cancelButton);
+
+            } else {
+
+                actions.textContent = '-';
+
+            }
+
+            row.appendChild(actions);
+
+            adminAppointmentsList.appendChild(row);
+
+        }
+
+    } catch (error) {
+
+        message.textContent = 'Unable to connect to the server';
+
+    }
+
+};
+
+
+const updateAdminAppointmentStatus = async (id, status) => {
+
+    message.textContent = '';
+
+    const confirmed = confirm(
+        `Are you sure you want to mark this appointment as ${status}?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API}/api/appointments/${id}/status`,
+            {
+                method: 'PUT',
+
+                credentials: 'include',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    status: status
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        alert(data.message);
+
+        loadAdminAppointments();
+
+    } catch (error) {
+
+        message.textContent = 'Unable to connect to the server';
+
+    }
+
+};
 
 loadAdmin();  
+
