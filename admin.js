@@ -34,6 +34,29 @@ const assignmentDoctor = document.getElementById('assignmentDoctor');
 const assignmentClinic = document.getElementById('assignmentClinic');
 const assignmentsList = document.getElementById('assignmentsList');
 
+const scheduleForm = document.getElementById('scheduleForm');
+const scheduleId = document.getElementById('scheduleId');
+const scheduleAssignment = document.getElementById('scheduleAssignment');
+const scheduleDay = document.getElementById('scheduleDay');
+const scheduleStart = document.getElementById('scheduleStart');
+const scheduleEnd = document.getElementById('scheduleEnd');
+const scheduleSlot = document.getElementById('scheduleSlot');
+const scheduleButton = document.getElementById('scheduleButton');
+const resetScheduleButton = document.getElementById('resetScheduleButton');
+const schedulesList = document.getElementById('schedulesList');
+
+const days = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday'
+];
+
+
+
 const loadAdmin = async () => {
     try {
         const response = await fetch(`${API}/api/users/me`, {
@@ -68,6 +91,8 @@ const loadAdmin = async () => {
         loadDoctorSpecialties();
         loadDoctors();
         loadAssignments();
+        loadScheduleAssignments();
+        loadSchedules();
 
     } catch (error) {
         message.textContent = 'Unable to connect to the server';
@@ -899,4 +924,259 @@ const removeAssignment = async (doctorId, clinicId) => {
     }
 };
 
-loadAdmin();
+const loadScheduleAssignments = async () => {
+    try {
+        const response = await fetch(`${API}/api/doctors`, {
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        scheduleAssignment.innerHTML =
+            '<option value="">Select Doctor and Clinic</option>';
+
+        for (const doctor of data.data) {
+
+            const doctorResponse = await fetch(
+                `${API}/api/doctors/${doctor.id}`,
+                { credentials: 'include' }
+            );
+
+            const doctorData = await doctorResponse.json();
+
+            if (!doctorResponse.ok) {
+                continue;
+            }
+
+            for (const clinic of doctorData.data.clinics) {
+
+                const option = document.createElement('option');
+
+                option.value = clinic.doctor_clinic_id;
+
+                option.textContent =
+                    `${doctor.name} - ${clinic.name}`;
+
+                scheduleAssignment.appendChild(option);
+            }
+        }
+
+    } catch (error) {
+        message.textContent = 'Unable to connect to the server';
+    }
+};
+
+const loadSchedules = async () => {
+    try {
+        const response = await fetch(
+            `${API}/api/schedules`,
+            { credentials: 'include' }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        schedulesList.innerHTML = '';
+
+        for (const schedule of data.data) {
+
+            const row = document.createElement('tr');
+
+            const values = [
+                schedule.id,
+                schedule.doctor_name,
+                schedule.clinic_name,
+                days[schedule.day_of_week],
+                schedule.start_time.slice(0, 5),
+                schedule.end_time.slice(0, 5),
+                `${schedule.slot_minutes} minutes`
+            ];
+
+            for (const value of values) {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            }
+
+           const actions = document.createElement('td');
+           const editButton = document.createElement('button');
+
+           editButton.textContent = 'Edit';
+
+           editButton.className = 'btn btn-warning btn-sm me-2';
+
+           editButton.addEventListener('click', () => {
+           editSchedule(schedule);
+        });
+
+           const deleteButton = document.createElement('button');
+           deleteButton.textContent = 'Delete';
+           deleteButton.className = 'btn btn-danger btn-sm';
+           deleteButton.addEventListener('click', () => {
+           deleteSchedule(schedule.id);
+});
+           actions.appendChild(editButton);
+           actions.appendChild(deleteButton);
+           row.appendChild(actions);
+           schedulesList.appendChild(row);
+        }
+
+    } catch (error) {
+        message.textContent = 'Unable to connect to the server';
+    }
+};
+
+const resetScheduleForm = () => {
+
+    scheduleForm.reset();
+
+    scheduleId.value = '';
+
+    scheduleAssignment.disabled = false;
+
+    scheduleButton.textContent = 'Add Schedule';
+};
+
+resetScheduleButton.addEventListener(
+    'click', resetScheduleForm
+);
+
+scheduleForm.addEventListener('submit', async (event) => {
+
+    event.preventDefault();
+
+    message.textContent = '';
+
+    const id = scheduleId.value;
+
+    let url = `${API}/api/schedules`;
+
+    let method = 'POST';
+
+    if (id) {
+        url = `${API}/api/schedules/${id}`;
+        method = 'PUT';
+    }
+
+    const schedule = {
+        doctor_clinic_id: Number(scheduleAssignment.value),
+        day_of_week: Number(scheduleDay.value),
+        start_time: scheduleStart.value,
+        end_time: scheduleEnd.value,
+        slot_minutes: Number(scheduleSlot.value)
+    };
+
+    try {
+
+        const response = await fetch(url, {
+            method: method,
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(schedule)
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        alert(data.message);
+
+        resetScheduleForm();
+
+        loadSchedules();
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+}); 
+
+const editSchedule = (schedule) => {
+
+    message.textContent = '';
+
+    scheduleId.value = schedule.id;
+
+    scheduleAssignment.value = schedule.doctor_clinic_id;
+
+    scheduleAssignment.disabled = true;
+
+    scheduleDay.value = schedule.day_of_week;
+
+    scheduleStart.value = schedule.start_time.slice(0, 5);
+
+    scheduleEnd.value = schedule.end_time.slice(0, 5);
+
+    scheduleSlot.value = schedule.slot_minutes;
+
+    scheduleButton.textContent = 'Update Schedule';
+};
+
+
+const deleteSchedule = async (id) => {
+
+    message.textContent = '';
+
+    const confirmed = confirm(
+        'Are you sure you want to delete this schedule?'
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API}/api/schedules/${id}`,
+            {
+                method: 'DELETE',
+                credentials: 'include'
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            message.textContent = data.message;
+            return;
+        }
+
+        alert(data.message);
+
+        resetScheduleForm();
+
+        loadSchedules();
+
+    } catch (error) {
+        message.textContent =
+            'Unable to connect to the server';
+    }
+};
+
+
+
+loadAdmin();  

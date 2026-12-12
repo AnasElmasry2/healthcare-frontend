@@ -296,6 +296,106 @@
 </div>
 
 <hr>
+
+<h3 class="mt-4">Schedules</h3>
+
+<form id="scheduleForm">
+
+    <input type="hidden" id="scheduleId">
+
+    <div class="mb-3">
+        <label class="form-label">Doctor and Clinic</label>
+
+        <select id="scheduleAssignment"
+                class="form-select" required>
+            <option value="">Select Doctor and Clinic</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Working Day</label>
+
+        <select id="scheduleDay"
+                class="form-select" required>
+
+            <option value="">Select Day</option>
+            <option value="0">Sunday</option>
+            <option value="1">Monday</option>
+            <option value="2">Tuesday</option>
+            <option value="3">Wednesday</option>
+            <option value="4">Thursday</option>
+            <option value="5">Friday</option>
+            <option value="6">Saturday</option>
+
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Start Time</label>
+
+        <input type="time"
+               id="scheduleStart"
+               class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">End Time</label>
+
+        <input type="time"
+               id="scheduleEnd"
+               class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">
+            Slot Duration (Minutes)
+        </label>
+
+        <input type="number"
+               id="scheduleSlot"
+               class="form-control"
+               min="1" required>
+    </div>
+
+    <button type="submit"
+            id="scheduleButton"
+            class="btn btn-primary">
+        Add Schedule
+    </button>
+
+    <button type="button"
+            id="resetScheduleButton"
+            class="btn btn-secondary">
+        Clear
+    </button>
+
+</form>
+
+<div class="table-responsive mt-4">
+
+    <table class="table table-bordered">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Doctor</th>
+                <th>Clinic</th>
+                <th>Day</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Slot Duration</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="schedulesList"></tbody>
+
+    </table>
+
+</div>
+
+<hr>
+
         </div>
 
     </div>
